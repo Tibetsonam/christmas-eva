@@ -2,7 +2,9 @@ import http.server
 import json
 import os
 import socketserver
+import sys
 import urllib.parse
+import webbrowser
 
 PORT = int(os.environ.get("PORT", "8765"))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -46,6 +48,9 @@ class ReusableTCPServer(socketserver.TCPServer):
 if __name__ == "__main__":
     os.makedirs(PHOTOS_DIR, exist_ok=True)
     with ReusableTCPServer(("127.0.0.1", PORT), TreeHandler) as httpd:
-        print(f"Starlight Christmas Tree running at http://127.0.0.1:{PORT}")
+        url = f"http://127.0.0.1:{httpd.server_address[1]}/"
+        print(f"Starlight Tree running at {url}")
         print(f"Drop local images into: {PHOTOS_DIR}")
+        if "--open" in sys.argv[1:]:
+            webbrowser.open(url)
         httpd.serve_forever()

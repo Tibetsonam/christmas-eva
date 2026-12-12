@@ -5,7 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#080e22" />
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
-<title>Christmas Tree · Starlight Gallery</title>
+<meta name="author" content="DYillion" />
+<meta name="description" content="拆开礼盒，在飘雪与烟花中点亮一棵星光圣诞树。为朋友写下名字，送出一张会动的圣诞贺卡。" />
+<title>Starlight Tree · 星光圣诞树</title>
+<!--
+MIT License
+
+Copyright (c) 2026 DYillion
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
 <style>
   :root{
@@ -622,8 +647,8 @@
   'use strict';
 
   /* =====================================================================
-     Christmas Tree · Starlight Gallery (Project 3)
-     融合 Project 2 的玫瑰星云视觉美学 + Project 1 的散开/聚合/多相框手势交互
+     Starlight Tree · 星光圣诞树
+     https://github.com/DYillion · MIT
      ===================================================================== */
 
   const canvas = document.getElementById('scene');
@@ -2996,9 +3021,8 @@
         if (persist) {
           try { dataUrl = baked.canvas.toDataURL('image/jpeg', 0.84); } catch (e) {}
           if (dataUrl) dbPutPhoto({ id: pid, name: name || '照片', data: dataUrl });
-        } else if (typeof src === 'string' && src.startsWith('data:')) {
-          dataUrl = src;
-        } else {
+        } else if (!src.startsWith('blob:')) {
+          // 临时地址会在导入后释放，批量照片的缩略图直接从画布生成。
           dataUrl = src;
         }
         photos.push({
@@ -3445,7 +3469,9 @@
     document.body.dataset.recipient = name;
     if (photos.some(p => p.isDefault)) ensureMinReservedFrames();
     if (e.submitter.id === 'downloadGift') {
-      giftPage.querySelector('body').dataset.recipient = name;
+      const cardBody = giftPage.querySelector('body');
+      cardBody.dataset.recipient = name;
+      cardBody.setAttribute('data-card', '');
       const link = document.createElement('a');
       link.href = 'data:text/html;charset=utf-8,' + encodeURIComponent('<!DOCTYPE html>\n'+giftPage.outerHTML);
       link.download = '圣诞快乐，' + name + '.html';
@@ -4438,6 +4464,21 @@
     resizeTimer = setTimeout(resize, 120);
   });
 
+  async function loadGallery() {
+    // 独立贺卡不读取本机目录或同一浏览器里保存过的私人相册。
+    if (document.body.hasAttribute('data-card')) {
+      createDefaultCards();
+      return;
+    }
+    const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
+    if (local && await tryLoadLocalFolderAPI()) return;
+    await initDB();
+    for (const item of await dbGetAllPhotos()) {
+      await addPhotoFromSource(item.data, item.name, item.id, false);
+    }
+    ensureMinReservedFrames();
+  }
+
   async function boot() {
     document.body.classList.add('mode-tree');
     if (new URLSearchParams(location.search).has('grown')) {
@@ -4458,20 +4499,8 @@
     resize();
     requestAnimationFrame(frame);
 
-    /* 优先读取本地服务 photos/ 文件夹 -> 其次 IndexedDB -> 最后生成默认精美卡片 */
-    const loadedFromAPI = await tryLoadLocalFolderAPI();
-    if (!loadedFromAPI) {
-      await initDB();
-      const saved = await dbGetAllPhotos();
-      if (saved && saved.length > 0) {
-        for (const item of saved) {
-          await addPhotoFromSource(item.data, item.name, item.id, false);
-        }
-        ensureMinReservedFrames();
-      } else {
-        createDefaultCards();
-      }
-    }
+    await loadGallery();
+
     updateStatusUI();
   }
 

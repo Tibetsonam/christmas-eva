@@ -4514,8 +4514,9 @@ SOFTWARE.
   
   btnDefault.addEventListener('click', () => selectTrack(null));
 
-  // 初始化自己的默认音乐
-  selectTrack(null);
+  // 初始化自己的默认音乐，并尝试自动播放
+selectTrack(null);
+setPlaying(true);
 
   /* ------------------------- 尺寸与启动 ------------------------- */
   function resize() {

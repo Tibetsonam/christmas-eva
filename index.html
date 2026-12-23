@@ -4414,30 +4414,78 @@ SOFTWARE.
     }
   }
 
+  // function selectTrack(file) {
+  //   const play = !!file || musicOn;
+  //   setPlaying(false);
+  //   if (localMusic.src) {
+  //     URL.revokeObjectURL(localMusic.src);
+  //     localMusic.removeAttribute('src');
+  //     localMusic.load();
+  //   }
+  //   if (file) localMusic.src = URL.createObjectURL(file);
+  //   trackTitle.textContent = file ? file.name.replace(/\.[^.]+$/, '') : 'Jingle Bells';
+  //   trackTitle.title = file ? file.name : 'Jingle Bells · 八音盒';
+  //   document.getElementById('trackType').hidden = !!file;
+  //   btnDefault.hidden = !file;
+  //   if (play) setPlaying(true);
+  // }
+
+  
+// 2026.12.23 本地音樂加載
   function selectTrack(file) {
-    const play = !!file || musicOn;
-    setPlaying(false);
-    if (localMusic.src) {
-      URL.revokeObjectURL(localMusic.src);
-      localMusic.removeAttribute('src');
-      localMusic.load();
-    }
-    if (file) localMusic.src = URL.createObjectURL(file);
-    trackTitle.textContent = file ? file.name.replace(/\.[^.]+$/, '') : 'Jingle Bells';
-    trackTitle.title = file ? file.name : 'Jingle Bells · 八音盒';
-    document.getElementById('trackType').hidden = !!file;
-    btnDefault.hidden = !file;
-    if (play) setPlaying(true);
+  const play = !!file || musicOn;
+
+  setPlaying(false);
+
+  // 释放之前上传的临时音乐
+  if (localMusic.src.startsWith('blob:')) {
+    URL.revokeObjectURL(localMusic.src);
   }
 
+  localMusic.removeAttribute('src');
+
+  if (file) {
+    // 访客自己上传的音乐
+    localMusic.src = URL.createObjectURL(file);
+
+    trackTitle.textContent =
+      file.name.replace(/\.[^.]+$/, '');
+
+    trackTitle.title = file.name;
+
+  } else {
+    // 你的默认背景音乐
+    localMusic.src = './music/music.mp3';
+
+    trackTitle.textContent = 'Merry Christmas';
+    trackTitle.title = 'Merry Christmas';
+  }
+
+  localMusic.loop = true;
+  localMusic.volume = 0.65;
+  localMusic.load();
+
+  document.getElementById('trackType').hidden = true;
+  btnDefault.hidden = !file;
+
+  if (play) setPlaying(true);
+}
+
+
+
+
+  
   btnMusic.addEventListener('click', () => setPlaying(!musicOn));
   musicInput.addEventListener('change', () => {
     const [file] = musicInput.files;
     if (file) selectTrack(file);
     musicInput.value = '';
   });
+  
   btnDefault.addEventListener('click', () => selectTrack(null));
 
+  // 初始化自己的默认音乐
+  selectTrack(null);
 
   /* ------------------------- 尺寸与启动 ------------------------- */
   function resize() {
@@ -4464,20 +4512,64 @@ SOFTWARE.
     resizeTimer = setTimeout(resize, 120);
   });
 
+  // async function loadGallery() {
+  //   // 独立贺卡不读取本机目录或同一浏览器里保存过的私人相册。
+  //   if (document.body.hasAttribute('data-card')) {
+  //     createDefaultCards();
+  //     return;
+  //   }
+  //   const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
+  //   if (local && await tryLoadLocalFolderAPI()) return;
+  //   await initDB();
+  //   for (const item of await dbGetAllPhotos()) {
+  //     await addPhotoFromSource(item.data, item.name, item.id, false);
+  //   }
+  //   ensureMinReservedFrames();
+  // }
+
+
+  //2026 照片
   async function loadGallery() {
-    // 独立贺卡不读取本机目录或同一浏览器里保存过的私人相册。
-    if (document.body.hasAttribute('data-card')) {
-      createDefaultCards();
-      return;
-    }
-    const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
-    if (local && await tryLoadLocalFolderAPI()) return;
-    await initDB();
-    for (const item of await dbGetAllPhotos()) {
-      await addPhotoFromSource(item.data, item.name, item.id, false);
-    }
-    ensureMinReservedFrames();
+
+  // 独立贺卡保持原来的行为
+  if (document.body.hasAttribute('data-card')) {
+    createDefaultCards();
+    return;
   }
+
+  // 清空初始照片
+  photos.length = 0;
+
+  // 网站默认照片数量
+  const PHOTO_COUNT = 20;
+
+  // 加载网站自己的照片
+  for (let i = 1; i <= PHOTO_COUNT; i++) {
+
+    const number = String(i).padStart(2, '0');
+
+    const photoName = `photo${number}.jpg`;
+
+    const photoPath = `./photos/${photoName}`;
+
+    const loaded = await addPhotoFromSource(
+      photoPath,
+      photoName,
+      `site_photo_${number}`,
+      false
+    );
+
+    if (!loaded) {
+      console.warn('照片加载失败：', photoPath);
+    }
+  }
+
+  // 不足六张时自动补充默认相框
+  ensureMinReservedFrames();
+
+  updateStatusUI();
+}
+  
 
   async function boot() {
     document.body.classList.add('mode-tree');

@@ -477,33 +477,32 @@ SOFTWARE.
     .gift-hint{font-size:13px}
   }
     //2026.12.23
-    /* 隐藏定制祝福按钮 */
-  #btnPersonal {
-    display: none !important;
-  }
+   
+/* ===== 隐藏不需要展示的按钮 ===== */
 
-  /* 隐藏文件夹按钮 */
-  label:has(#folderInput) {
-    display: none !important;
-  }
-
-  /* 隐藏相册按钮 */
-  #btnGallery {
-    display: none !important;
-  }
-
-  /* 隐藏工具栏分隔线 */
-  .tools .divider {
-    display: none !important;
-  }
-
-/* 隐藏定制祝福按钮 */
-#btnPersonal {
+/* 隐藏定制祝福 */
+.tools #btnPersonal {
     display: none !important;
 }
 
-/* 隐藏上传音乐按钮 */
-label:has(#musicInput) {
+/* 隐藏上传音乐 */
+.player label.upload {
+    display: none !important;
+}
+
+/* 隐藏文件夹按钮 */
+.tools label:has(#folderInput) {
+    display: none !important;
+}
+
+/* 隐藏相册按钮 */
+.tools #btnGallery {
+    display: none !important;
+}
+
+/* 隐藏多余分隔线 */
+.tools .divider,
+.player .divider {
     display: none !important;
 }
 

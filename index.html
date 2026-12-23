@@ -4563,26 +4563,29 @@ SOFTWARE.
   // 网站默认照片数量
   const PHOTO_COUNT = 20;
 
-  // 加载网站自己的照片
-  for (let i = 1; i <= PHOTO_COUNT; i++) {
-
-    const number = String(i).padStart(2, '0');
-
+  // 同时加载网站自己的20张照片
+const photoTasks = Array.from(
+  { length: PHOTO_COUNT },
+  (_, index) => {
+    const number = String(index + 1).padStart(2, '0');
     const photoName = `photo${number}.jpg`;
-
     const photoPath = `./photos/${photoName}`;
 
-    const loaded = await addPhotoFromSource(
+    return addPhotoFromSource(
       photoPath,
       photoName,
       `site_photo_${number}`,
       false
-    );
-
-    if (!loaded) {
-      console.warn('照片加载失败：', photoPath);
-    }
+    ).then(loaded => {
+      if (!loaded) {
+        console.warn('照片加载失败：', photoPath);
+      }
+      return loaded;
+    });
   }
+);
+
+await Promise.all(photoTasks);
 
   // 不足六张时自动补充默认相框
   ensureMinReservedFrames();

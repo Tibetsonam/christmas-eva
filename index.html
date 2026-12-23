@@ -33,6 +33,29 @@ SOFTWARE.
 -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
 <style>
+  //2026.12.23
+    /* 隐藏定制祝福按钮 */
+  #btnPersonal {
+    display: none !important;
+  }
+
+  /* 隐藏文件夹按钮 */
+  label:has(#folderInput) {
+    display: none !important;
+  }
+
+  /* 隐藏相册按钮 */
+  #btnGallery {
+    display: none !important;
+  }
+
+  /* 隐藏工具栏分隔线 */
+  .tools .divider {
+    display: none !important;
+  }
+
+
+  
   :root{
     --rose:#f7c3d7;
     --rose-soft:#ffe3ef;
